@@ -9,7 +9,7 @@
         <ContentTargetFolders>.</ContentTargetFolders>
         <Product>Umbraco.Community.Automate.Inspector</Product>
         <PackageId>Umbraco.Community.Automate.Inspector</PackageId>
-        <Title>Simple iFrames</Title>
+        <Title>Umbraco Automate Inspector</Title>
         <Description></Description>
         <PackageTags>umbraco;umbraco-marketplace</PackageTags>
         <Authors>jcdcdev</Authors>
