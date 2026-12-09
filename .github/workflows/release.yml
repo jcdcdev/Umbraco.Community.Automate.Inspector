@@ -24,7 +24,7 @@ jobs:
         with:
           user: ${{ secrets.NUGET_USER }}
       - name: Release
-        uses: jcdcdev/jcdcdev.Umbraco.GitHub.Release@v18
+        uses: jcdcdev/jcdcdev.Umbraco.GitHub.Release@v17
         with:
           artifact-name: ${{ steps.build.outputs.artifact-name }}
           version: ${{ steps.build.outputs.version }}
