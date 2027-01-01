@@ -9,11 +9,11 @@
             @if (channels.Count > 0)
             {
                 <uui-table aria-label="Notification Channel Fields">
-                    <uui-table-head>
+                    <uui-table-row>
                         <uui-table-head-cell>Name</uui-table-head-cell>
                         <uui-table-head-cell>Alias</uui-table-head-cell>
                         <uui-table-head-cell>Description</uui-table-head-cell>
-                    </uui-table-head>
+                    </uui-table-row>
 
                     @foreach (var channel in channels)
                     {

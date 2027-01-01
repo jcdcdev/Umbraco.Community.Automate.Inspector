@@ -1,47 +1,76 @@
 @model Umbraco.Community.Automate.Inspector.Catalogue.CatalogueStepTypeModel
 @using Umbraco.Community.Automate.Inspector.Catalogue
 
-<uui-box headline="Details" style="margin-bottom: 30px;">
-    <div>
-        <p><strong>Name:</strong> @Model.Name</p>
-        <p><strong>Alias:</strong> @Model.Alias</p>
-        <p><strong>Type:</strong> @Model.Type</p>
-        <p><strong>Description:</strong> @Model.Description</p>
-        <p><strong>Icon:</strong> @Model.Icon</p>
-        <p><strong>Group:</strong> @Model.Group</p>
-        <p><strong>Connection Type:</strong> @Model.ConnectionTypeAlias</p>
-        <p><strong>Permissions:</strong> @string.Join(", ", Model.RequiredPermissions)</p>
-        <p><strong>Sections:</strong> @string.Join(", ", Model.RequiredSections)</p>
-        @if (Model.Type == "trigger")
+@await Html.PartialAsync("~/Views/Partials/AutomateInspector/InspectorStyles.cshtml")
+
+<uui-box headline="@Model.Name" style="margin-bottom: var(--uui-size-layout-1);">
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+    <div class="inspector-tags inspector-header-tags">
+        <uui-tag look="secondary">@Model.Type</uui-tag>
+        @if (!string.IsNullOrWhiteSpace(Model.Group))
         {
-            <p><strong>Supports Manual Run:</strong> @Model.SupportsManualRun</p>
+            <uui-tag look="secondary">@CatalogueGrouping.Normalize(Model.Group)</uui-tag>
+        }
+        @if (Model.SupportsManualRun)
+        {
+            <uui-tag look="primary" color="positive">Supports manual run</uui-tag>
+        }
+        @if (Model.HasDynamicOutputSchema)
+        {
+            <uui-tag look="primary" color="warning">Dynamic output</uui-tag>
+        }
+        @if (Model.HasDynamicOutcomes)
+        {
+            <uui-tag look="primary" color="warning">Dynamic outcomes</uui-tag>
         }
     </div>
+    <dl class="inspector-dl">
+        <dt>Alias</dt>
+        <dd><code>@Model.Alias</code></dd>
+        @if (!string.IsNullOrWhiteSpace(Model.ConnectionTypeAlias))
+        {
+            <dt>Connection type</dt>
+            <dd><code>@Model.ConnectionTypeAlias</code></dd>
+        }
+        @if (Model.RequiredPermissions.Count > 0)
+        {
+            <dt>Required permissions</dt>
+            <dd>@string.Join(", ", Model.RequiredPermissions)</dd>
+        }
+        @if (Model.RequiredSections.Count > 0)
+        {
+            <dt>Required sections</dt>
+            <dd>@string.Join(", ", Model.RequiredSections)</dd>
+        }
+    </dl>
 </uui-box>
 
-<uui-box headline="Inputs" style="margin-bottom: 30px;">
+<uui-box headline="Settings" style="margin-bottom: var(--uui-size-layout-1);">
     @if (Model.SettingsSchema?.Fields is { Count: > 0 } fields)
     {
         @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SettingsTable.cshtml", fields)
     }
     else
     {
-        <p>No settings.</p>
+        <p class="inspector-empty">No settings.</p>
     }
 </uui-box>
 
-<uui-box headline="Outputs" style="margin-bottom: 30px;">
+<uui-box headline="Output" style="margin-bottom: var(--uui-size-layout-1);">
     @if (Model.HasDynamicOutputSchema)
     {
-        <p>Output schema depends on the step settings. Showing the static fallback where available.</p>
+        <p class="inspector-muted">Output schema depends on the step settings. Showing the static fallback where available.</p>
     }
     @if (Model.OutputSchema is not null)
     {
         @await Html.PartialAsync("~/Views/Partials/AutomateInspector/OutputSchema.cshtml", Model.OutputSchema)
     }
-    else
+    else if (!Model.HasDynamicOutputSchema)
     {
-        <p>No output.</p>
+        <p class="inspector-empty">No output.</p>
     }
 </uui-box>
 
@@ -50,31 +79,46 @@
     <uui-box headline="Outcomes">
         @if (Model.HasDynamicOutcomes)
         {
-            <p>Outcomes depend on the step settings. Showing the static fallback where available.</p>
+            <p class="inspector-muted">Outcomes depend on the step settings. Showing the static fallback where available.</p>
         }
         @if (Model.Outcomes.Count > 0)
         {
             <uui-table aria-label="Outcomes">
-                <uui-table-head>
+                <uui-table-row>
+                    <uui-table-head-cell>Outcome</uui-table-head-cell>
                     <uui-table-head-cell>Key</uui-table-head-cell>
-                    <uui-table-head-cell>Label</uui-table-head-cell>
-                    <uui-table-head-cell>Default</uui-table-head-cell>
                     <uui-table-head-cell>Description</uui-table-head-cell>
-                </uui-table-head>
+                </uui-table-row>
                 @foreach (var outcome in Model.Outcomes)
                 {
                     <uui-table-row>
-                        <uui-table-cell>@outcome.Key</uui-table-cell>
-                        <uui-table-cell>@outcome.Label</uui-table-cell>
-                        <uui-table-cell>@outcome.IsDefault</uui-table-cell>
-                        <uui-table-cell>@outcome.Description</uui-table-cell>
+                        <uui-table-cell>
+                            <span class="inspector-cell-title">
+                                <span>@outcome.Label</span>
+                                @if (outcome.IsDefault)
+                                {
+                                    <uui-tag look="primary" color="positive">Default</uui-tag>
+                                }
+                            </span>
+                        </uui-table-cell>
+                        <uui-table-cell><code>@outcome.Key</code></uui-table-cell>
+                        <uui-table-cell>
+                            @if (!string.IsNullOrWhiteSpace(outcome.Description))
+                            {
+                                @outcome.Description
+                            }
+                            else
+                            {
+                                <span class="inspector-muted">-</span>
+                            }
+                        </uui-table-cell>
                     </uui-table-row>
                 }
             </uui-table>
         }
         else
         {
-            <p>No static outcomes.</p>
+            <p class="inspector-empty">No static outcomes are declared.</p>
         }
     </uui-box>
 }

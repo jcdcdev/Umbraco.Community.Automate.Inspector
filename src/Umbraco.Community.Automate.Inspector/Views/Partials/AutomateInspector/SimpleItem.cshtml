@@ -1,15 +1,21 @@
 @model Umbraco.Community.Automate.Inspector.Catalogue.CatalogueItemInfo
 
-<uui-box headline="Details" style="margin-bottom: 30px;">
-    <div>
-        <p><strong>Name:</strong> @Model.Name</p>
-        <p><strong>Alias:</strong> @Model.Alias</p>
-        <p><strong>Description:</strong> @Model.Description</p>
+@await Html.PartialAsync("~/Views/Partials/AutomateInspector/InspectorStyles.cshtml")
+
+<uui-box headline="@Model.Name" style="margin-bottom: var(--uui-size-layout-1);">
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+    <dl class="inspector-dl">
+        <dt>Alias</dt>
+        <dd><code>@Model.Alias</code></dd>
         @if (!string.IsNullOrWhiteSpace(Model.Icon))
         {
-            <p><strong>Icon:</strong> @Model.Icon</p>
+            <dt>Icon</dt>
+            <dd><code>@Model.Icon</code></dd>
         }
-    </div>
+    </dl>
 </uui-box>
 
 <uui-box headline="Settings">
@@ -19,6 +25,6 @@
     }
     else
     {
-        <p>No settings.</p>
+        <p class="inspector-empty">No settings.</p>
     }
 </uui-box>

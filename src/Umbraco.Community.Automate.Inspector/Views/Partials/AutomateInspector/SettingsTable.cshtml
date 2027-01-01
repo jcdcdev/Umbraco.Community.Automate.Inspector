@@ -1,31 +1,65 @@
 ﻿@model IReadOnlyList<Umbraco.Automate.Core.Settings.EditableModelFieldDescriptor>
 @using Umbraco.Community.Automate.Inspector
-@using Umbraco.Extensions
 
-<uui-table aria-label="Fields">
-    <uui-table-head>
-        <uui-table-head-cell>Name</uui-table-head-cell>
-        <uui-table-head-cell>Alias</uui-table-head-cell>
+<uui-table aria-label="Settings">
+    <uui-table-row>
+        <uui-table-head-cell>Setting</uui-table-head-cell>
         <uui-table-head-cell>Type</uui-table-head-cell>
-        <uui-table-head-cell>Required</uui-table-head-cell>
-        <uui-table-head-cell>Sensitive</uui-table-head-cell>
-        <uui-table-head-cell>Supports bindings</uui-table-head-cell>
         <uui-table-head-cell>Default</uui-table-head-cell>
-        <uui-table-head-cell>Description</uui-table-head-cell>
-    </uui-table-head>
+        <uui-table-head-cell>Flags</uui-table-head-cell>
+    </uui-table-row>
 
     @foreach (var field in Model)
     {
         var typeName = field.PropertyType.GetTypeName();
+        var defaultValue = field.DefaultValue?.ToString()?.ReplaceLineEndings(" ");
+        var displayDefault = defaultValue is { Length: > 80 } ? defaultValue[..77] + "..." : defaultValue;
         <uui-table-row>
-            <uui-table-cell>@field.Label</uui-table-cell>
-            <uui-table-cell>@field.Key</uui-table-cell>
-            <uui-table-cell>@typeName</uui-table-cell>
-            <uui-table-cell>@field.IsRequired</uui-table-cell>
-            <uui-table-cell>@field.IsSensitive</uui-table-cell>
-            <uui-table-cell>@field.SupportsBindings</uui-table-cell>
-            <uui-table-cell>@field.DefaultValue</uui-table-cell>
-            <uui-table-cell>@field.Description</uui-table-cell>
+            <uui-table-cell>
+                <strong>@field.Label</strong>
+                <div class="inspector-muted"><code>@field.Key</code></div>
+                @if (!string.IsNullOrWhiteSpace(field.Description))
+                {
+                    <div class="inspector-muted">@field.Description</div>
+                }
+            </uui-table-cell>
+            <uui-table-cell>
+                <code>@typeName</code>
+                @if (!string.IsNullOrWhiteSpace(field.EditorUiAlias))
+                {
+                    <div class="inspector-muted">@field.EditorUiAlias</div>
+                }
+            </uui-table-cell>
+            <uui-table-cell>
+                @if (!string.IsNullOrEmpty(defaultValue))
+                {
+                    <code title="@defaultValue">@displayDefault</code>
+                }
+                else
+                {
+                    <span class="inspector-muted">-</span>
+                }
+            </uui-table-cell>
+            <uui-table-cell>
+                <span class="inspector-tags">
+                    @if (field.IsRequired)
+                    {
+                        <uui-tag look="primary" color="warning">Required</uui-tag>
+                    }
+                    @if (field.IsSensitive)
+                    {
+                        <uui-tag look="primary" color="danger">Sensitive</uui-tag>
+                    }
+                    @if (field.SupportsBindings)
+                    {
+                        <uui-tag look="secondary">Bindings</uui-tag>
+                    }
+                    @if (!field.IsRequired && !field.IsSensitive && !field.SupportsBindings)
+                    {
+                        <span class="inspector-muted">-</span>
+                    }
+                </span>
+            </uui-table-cell>
         </uui-table-row>
     }
 </uui-table>

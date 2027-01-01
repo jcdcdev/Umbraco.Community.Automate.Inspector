@@ -12,11 +12,11 @@
             @if (controlFlows.Count > 0)
             {
                 <uui-table aria-label="Control Flow Fields">
-                    <uui-table-head>
+                    <uui-table-row>
                         <uui-table-head-cell>Name</uui-table-head-cell>
                         <uui-table-head-cell>Alias</uui-table-head-cell>
                         <uui-table-head-cell>Description</uui-table-head-cell>
-                    </uui-table-head>
+                    </uui-table-row>
 
                     @foreach (var controlFlow in controlFlows)
                     {
