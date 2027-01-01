@@ -7,8 +7,12 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Umbraco.Automate.Slack" Version="19.0.0"/>
+        <PackageReference Include="Umbraco.Community.Automate.DeployHooks" Version="19.0.0-rc.1"/>
         <PackageReference Include="Umbraco.Cms" Version="19.0.0"/>
+        <PackageReference Include="Umbuntu.Automate.ManualTriggerInput" Version="1.2.0"/>
         <PackageReference Include="uSync" Version="19.0.1"/>
+        <PackageReference Include="uSync.Automate.Actions" Version="19.0.0"/>
     </ItemGroup>
 
     <ItemGroup>
