@@ -1,42 +1,43 @@
-﻿@using Umbraco.Automate.Core.Connections
-@using Umbraco.Extensions
+﻿@using Umbraco.Community.Automate.Inspector.Catalogue
 @inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
-@inject ConnectionTypeCollection Connections
+@inject IAutomateCatalogueService Catalogue
 @{
     if (!Model.IsRoot)
     {
         var group = Model.Unique;
-        var connections = Connections.Where(x => x.Group.InvariantEquals(group)).ToList();
+        var connections = Catalogue.GetConnections()
+            .Where(x => string.Equals(CatalogueGrouping.Normalize(x.Group), group, StringComparison.OrdinalIgnoreCase))
+            .ToList();
         <uui-box headline="@group">
-            @if (connections.Any())
+            @if (connections.Count > 0)
             {
-                <uui-table aria-label="Action Fields">
+                <uui-table aria-label="Connection Fields">
                     <uui-table-head>
                         <uui-table-head-cell>Name</uui-table-head-cell>
                         <uui-table-head-cell>Alias</uui-table-head-cell>
                         <uui-table-head-cell>Description</uui-table-head-cell>
                     </uui-table-head>
 
-                    @foreach (var action in connections)
+                    @foreach (var connection in connections)
                     {
                         <uui-table-row>
-                            <uui-table-cell>@action.Name</uui-table-cell>
-                            <uui-table-cell>@action.Alias</uui-table-cell>
-                            <uui-table-cell>@action.Description</uui-table-cell>
+                            <uui-table-cell>@connection.Name</uui-table-cell>
+                            <uui-table-cell>@connection.Alias</uui-table-cell>
+                            <uui-table-cell>@connection.Description</uui-table-cell>
                         </uui-table-row>
                     }
                 </uui-table>
             }
             else
             {
-                <p>No connection found in this group.</p>
+                <p>No connections found in this group.</p>
             }
         </uui-box>
         return;
     }
 }
 
-@if (!Connections.Any())
+@if (Catalogue.GetConnections().Count == 0)
 {
     <uui-box headline="Automate Connections">
         <p>No connections found.</p>

@@ -1,14 +1,15 @@
-﻿@using Umbraco.Automate.Core.Actions
-@using Umbraco.Extensions
+﻿@using Umbraco.Community.Automate.Inspector.Catalogue
 @inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
-@inject ActionCollection Actions
+@inject IAutomateCatalogueService Catalogue
 @{
     if (!Model.IsRoot)
     {
         var group = Model.Unique;
-        var actions = Actions.Where(x => x.Group.InvariantEquals(group)).ToList();
+        var actions = Catalogue.GetActions()
+            .Where(x => string.Equals(CatalogueGrouping.Normalize(x.Group), group, StringComparison.OrdinalIgnoreCase))
+            .ToList();
         <uui-box headline="@group">
-            @if (actions.Any())
+            @if (actions.Count > 0)
             {
                 <uui-table aria-label="Action Fields">
                     <uui-table-head>

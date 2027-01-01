@@ -1,0 +1,8 @@
+@model Dictionary<string, object?>
+@using System.Text.Json
+
+@{
+    var json = JsonSerializer.Serialize(Model, new JsonSerializerOptions { WriteIndented = true });
+}
+
+<pre><code>@json</code></pre>

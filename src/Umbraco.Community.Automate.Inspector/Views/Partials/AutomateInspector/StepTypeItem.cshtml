@@ -1,0 +1,80 @@
+@model Umbraco.Community.Automate.Inspector.Catalogue.CatalogueStepTypeModel
+@using Umbraco.Community.Automate.Inspector.Catalogue
+
+<uui-box headline="Details" style="margin-bottom: 30px;">
+    <div>
+        <p><strong>Name:</strong> @Model.Name</p>
+        <p><strong>Alias:</strong> @Model.Alias</p>
+        <p><strong>Type:</strong> @Model.Type</p>
+        <p><strong>Description:</strong> @Model.Description</p>
+        <p><strong>Icon:</strong> @Model.Icon</p>
+        <p><strong>Group:</strong> @Model.Group</p>
+        <p><strong>Connection Type:</strong> @Model.ConnectionTypeAlias</p>
+        <p><strong>Permissions:</strong> @string.Join(", ", Model.RequiredPermissions)</p>
+        <p><strong>Sections:</strong> @string.Join(", ", Model.RequiredSections)</p>
+        @if (Model.Type == "trigger")
+        {
+            <p><strong>Supports Manual Run:</strong> @Model.SupportsManualRun</p>
+        }
+    </div>
+</uui-box>
+
+<uui-box headline="Inputs" style="margin-bottom: 30px;">
+    @if (Model.SettingsSchema?.Fields is { Count: > 0 } fields)
+    {
+        @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SettingsTable.cshtml", fields)
+    }
+    else
+    {
+        <p>No settings.</p>
+    }
+</uui-box>
+
+<uui-box headline="Outputs" style="margin-bottom: 30px;">
+    @if (Model.HasDynamicOutputSchema)
+    {
+        <p>Output schema depends on the step settings. Showing the static fallback where available.</p>
+    }
+    @if (Model.OutputSchema is not null)
+    {
+        @await Html.PartialAsync("~/Views/Partials/AutomateInspector/OutputSchema.cshtml", Model.OutputSchema)
+    }
+    else
+    {
+        <p>No output.</p>
+    }
+</uui-box>
+
+@if (Model.HasDynamicOutcomes || Model.Outcomes.Count > 0)
+{
+    <uui-box headline="Outcomes">
+        @if (Model.HasDynamicOutcomes)
+        {
+            <p>Outcomes depend on the step settings. Showing the static fallback where available.</p>
+        }
+        @if (Model.Outcomes.Count > 0)
+        {
+            <uui-table aria-label="Outcomes">
+                <uui-table-head>
+                    <uui-table-head-cell>Key</uui-table-head-cell>
+                    <uui-table-head-cell>Label</uui-table-head-cell>
+                    <uui-table-head-cell>Default</uui-table-head-cell>
+                    <uui-table-head-cell>Description</uui-table-head-cell>
+                </uui-table-head>
+                @foreach (var outcome in Model.Outcomes)
+                {
+                    <uui-table-row>
+                        <uui-table-cell>@outcome.Key</uui-table-cell>
+                        <uui-table-cell>@outcome.Label</uui-table-cell>
+                        <uui-table-cell>@outcome.IsDefault</uui-table-cell>
+                        <uui-table-cell>@outcome.Description</uui-table-cell>
+                    </uui-table-row>
+                }
+            </uui-table>
+        }
+        else
+        {
+            <p>No static outcomes.</p>
+        }
+    </uui-box>
+}

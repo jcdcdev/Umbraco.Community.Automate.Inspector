@@ -1,0 +1,24 @@
+@model Umbraco.Community.Automate.Inspector.Catalogue.CatalogueItemInfo
+
+<uui-box headline="Details" style="margin-bottom: 30px;">
+    <div>
+        <p><strong>Name:</strong> @Model.Name</p>
+        <p><strong>Alias:</strong> @Model.Alias</p>
+        <p><strong>Description:</strong> @Model.Description</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Icon))
+        {
+            <p><strong>Icon:</strong> @Model.Icon</p>
+        }
+    </div>
+</uui-box>
+
+<uui-box headline="Settings">
+    @if (Model.SettingsSchema?.Fields is { Count: > 0 } fields)
+    {
+        @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SettingsTable.cshtml", fields)
+    }
+    else
+    {
+        <p>No settings.</p>
+    }
+</uui-box>
