@@ -1,0 +1,53 @@
+@model Dictionary<string, object?>
+@using System.Text.Json
+@using Umbraco.Community.Automate.Inspector.Catalogue
+
+@{
+    var properties = OutputSchemaFormatter.GetProperties(Model);
+    var json = JsonSerializer.Serialize(Model, new JsonSerializerOptions { WriteIndented = true });
+}
+
+@if (properties.Count > 0)
+{
+    <uui-table aria-label="Output properties">
+        <uui-table-row>
+            <uui-table-head-cell>Output</uui-table-head-cell>
+            <uui-table-head-cell>Type</uui-table-head-cell>
+            <uui-table-head-cell>Description</uui-table-head-cell>
+        </uui-table-row>
+        @foreach (var property in properties)
+        {
+            <uui-table-row>
+                <uui-table-cell>
+                    <span class="inspector-cell-title">
+                        <span>@property.Name</span>
+                        @if (property.IsRequired)
+                        {
+                            <uui-tag look="primary" color="warning">Required</uui-tag>
+                        }
+                    </span>
+                </uui-table-cell>
+                <uui-table-cell><code>@property.Type</code></uui-table-cell>
+                <uui-table-cell>
+                    @if (!string.IsNullOrWhiteSpace(property.Description))
+                    {
+                        @property.Description
+                    }
+                    else
+                    {
+                        <span class="inspector-muted">-</span>
+                    }
+                </uui-table-cell>
+            </uui-table-row>
+        }
+    </uui-table>
+}
+else
+{
+    <p class="inspector-empty">No structured output properties are defined.</p>
+}
+
+<details class="inspector-details">
+    <summary>View raw JSON schema</summary>
+    <pre class="inspector-code"><code>@json</code></pre>
+</details>
