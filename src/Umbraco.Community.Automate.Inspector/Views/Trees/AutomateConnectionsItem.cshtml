@@ -1,30 +1,26 @@
-﻿@using Umbraco.Automate.Core.Connections
+﻿@using Umbraco.Community.Automate.Inspector.Catalogue
 @inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
-@inject ConnectionTypeCollection Connections
+@inject IAutomateCatalogueService Catalogue
 
 @{
-    var connection = Connections.GetByAlias(Model.Unique);
-    if (connection == null)
-    {
-        <div class="alert alert-danger">
-            Connection with alias '@Model.Unique' not found.
-        </div>
-        return;
-    }
-
-    var settings = connection.GetSettingsSchema();
-    var settingsFields = settings?.Fields ?? [];
+    var item = Catalogue.GetConnection(Model.Unique);
 }
 
-<uui-box headline="Details" style="margin-bottom: 30px;">
-    <div>
-        <p><strong>Name:</strong> @connection.Name</p>
-        <p><strong>Alias:</strong> @connection.Alias</p>
-        <p><strong>Description:</strong> @connection.Description</p>
-        <p><strong>Icon:</strong> @connection.Icon</p>
+@if (item is null)
+{
+    <div class="alert alert-danger">
+        Connection with alias '@Model.Unique' not found.
     </div>
-</uui-box>
-
-<uui-box headline="Inputs" style="margin-bottom: 30px;">
-    @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SettingsTable.cshtml", settingsFields)
-</uui-box>
+}
+else
+{
+    var info = new CatalogueItemInfo
+    {
+        Alias = item.Alias,
+        Name = item.Name,
+        Description = item.Description,
+        Icon = item.Icon,
+        SettingsSchema = item.SettingsSchema
+    };
+    @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SimpleItem.cshtml", info)
+}

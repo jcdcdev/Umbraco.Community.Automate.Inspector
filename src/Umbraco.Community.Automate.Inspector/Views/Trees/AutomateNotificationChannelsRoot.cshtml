@@ -1,0 +1,41 @@
+@using Umbraco.Community.Automate.Inspector.Catalogue
+@inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
+@inject IAutomateCatalogueService Catalogue
+
+@await Html.PartialAsync("~/Views/Partials/AutomateInspector/InspectorStyles.cshtml")
+@{
+    if (!Model.IsRoot)
+    {
+        var channels = Catalogue.GetNotificationChannels();
+        <uui-box headline="Notification Channels">
+            @if (channels.Count > 0)
+            {
+                <uui-table aria-label="Notification Channel Fields">
+                    <uui-table-row>
+                        <uui-table-head-cell>Name</uui-table-head-cell>
+                        <uui-table-head-cell>Alias</uui-table-head-cell>
+                        <uui-table-head-cell>Description</uui-table-head-cell>
+                    </uui-table-row>
+
+                    @foreach (var channel in channels)
+                    {
+                        <uui-table-row>
+                            <uui-table-cell>@channel.Name</uui-table-cell>
+                            <uui-table-cell>@channel.Alias</uui-table-cell>
+                            <uui-table-cell>@channel.Description</uui-table-cell>
+                        </uui-table-row>
+                    }
+                </uui-table>
+            }
+            else
+            {
+                <p>No notification channels found.</p>
+            }
+        </uui-box>
+        return;
+    }
+}
+
+<uui-box headline="Automate Notification Channels">
+    <p>Click the group below to explore the available notification channels.</p>
+</uui-box>

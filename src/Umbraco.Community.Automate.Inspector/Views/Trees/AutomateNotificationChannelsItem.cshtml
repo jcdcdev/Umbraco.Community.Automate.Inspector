@@ -1,0 +1,26 @@
+@using Umbraco.Community.Automate.Inspector.Catalogue
+@inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
+@inject IAutomateCatalogueService Catalogue
+
+@{
+    var item = Catalogue.GetNotificationChannel(Model.Unique);
+}
+
+@if (item is null)
+{
+    <div class="alert alert-danger">
+        Notification channel with alias '@Model.Unique' not found.
+    </div>
+}
+else
+{
+    var info = new CatalogueItemInfo
+    {
+        Alias = item.Alias,
+        Name = item.Name,
+        Description = item.Description,
+        Icon = item.Icon,
+        SettingsSchema = item.SettingsSchema
+    };
+    @await Html.PartialAsync("~/Views/Partials/AutomateInspector/SimpleItem.cshtml", info)
+}
