@@ -1,28 +1,31 @@
-﻿@using Umbraco.Automate.Core.Triggers
-@using Umbraco.Extensions
+﻿@using Umbraco.Community.Automate.Inspector.Catalogue
 @inherits Umbraco.Community.SimpleTrees.Web.SimpleTreeViewPage
-@inject TriggerCollection Triggers
+@inject IAutomateCatalogueService Catalogue
+
+@await Html.PartialAsync("~/Views/Partials/AutomateInspector/InspectorStyles.cshtml")
 @{
     if (!Model.IsRoot)
     {
         var group = Model.Unique;
-        var triggers = Triggers.Where(x => x.Group.InvariantEquals(group)).ToList();
+        var triggers = Catalogue.GetTriggers()
+            .Where(x => string.Equals(CatalogueGrouping.Normalize(x.Group), group, StringComparison.OrdinalIgnoreCase))
+            .ToList();
         <uui-box headline="@group">
-            @if (triggers.Any())
+            @if (triggers.Count > 0)
             {
                 <uui-table aria-label="Trigger Fields">
-                    <uui-table-head>
+                    <uui-table-row>
                         <uui-table-head-cell>Name</uui-table-head-cell>
                         <uui-table-head-cell>Alias</uui-table-head-cell>
                         <uui-table-head-cell>Description</uui-table-head-cell>
-                    </uui-table-head>
+                    </uui-table-row>
 
-                    @foreach (var action in triggers)
+                    @foreach (var trigger in triggers)
                     {
                         <uui-table-row>
-                            <uui-table-cell>@action.Name</uui-table-cell>
-                            <uui-table-cell>@action.Alias</uui-table-cell>
-                            <uui-table-cell>@action.Description</uui-table-cell>
+                            <uui-table-cell>@trigger.Name</uui-table-cell>
+                            <uui-table-cell>@trigger.Alias</uui-table-cell>
+                            <uui-table-cell>@trigger.Description</uui-table-cell>
                         </uui-table-row>
                     }
                 </uui-table>
